@@ -1,127 +1,227 @@
 # Crime Pattern Analytics & Hotspot Dashboard
 
-An educational Big Data project inspired by the CCTNS / predictive-policing concepts in the supplied reading.
+## About the Project
 
-## Important scope and responsible-use boundary
-This project uses **synthetic, fictional incident records only**. It analyzes aggregate reported-incident patterns by area and time. It does **not** predict individual offenders or victims, identify people, recommend arrests/surveillance, or claim that an area is inherently dangerous. A higher historical count can reflect reporting and recording differences, not necessarily a higher underlying crime rate. Outputs are exploratory decision-support indicators and must not be used for real-world enforcement decisions.
+Crime Pattern Analytics is a data analytics project built using Python and Big Data technologies. The project works with fictional crime incident data to understand how incidents vary across different areas and time periods.
 
-## What you will build
-1. Generate a synthetic dataset of fictional incidents.
-2. Clean and explore it with Python + Pandas.
-3. Store structured records in PostgreSQL (SQL).
-4. Store flexible incident documents in MongoDB (NoSQL).
-5. Process larger files with PySpark (Big Data).
-6. Optionally upload raw data and outputs to AWS S3.
-7. View aggregate charts and an area/time heatmap in Streamlit.
+The main goal is to build a data pipeline that takes raw data, cleans and processes it, stores it in SQL and NoSQL databases, and displays the results through an interactive dashboard.
 
-## Architecture
-Synthetic CSV -> Python validation/cleaning -> PostgreSQL + MongoDB
-                                      -> PySpark aggregation -> aggregate CSV
-                                      -> Streamlit dashboard
+I developed this project to get practical experience with data processing, database management, PySpark and data visualization.
 
+## Technologies Used
 
-## Requirements
-- Python 3.10–3.12 recommended (PySpark compatibility is generally smoother here than with the newest Python releases).
-- PostgreSQL 14+ (optional for first run)
-- MongoDB Community or MongoDB Atlas (optional for first run)
-- Java 17 (needed for local PySpark)
-- AWS account and configured credentials (optional; never commit credentials)
+- **Python:** Data generation, cleaning and processing
+- **Pandas:** Data manipulation and analysis
+- **PostgreSQL:** Storing structured incident records
+- **MongoDB:** Storing incident data in document format
+- **PySpark:** Processing and aggregating data
+- **Streamlit:** Building the interactive dashboard
+- **SQL:** Querying and managing structured data
 
-## 1. Create environment (Windows PowerShell)
+## Project Workflow
+
+The project follows these steps:
+
+1. Generate sample crime incident records using Python.
+2. Clean the raw data and handle missing or inconsistent values using Pandas.
+3. Store the cleaned records in PostgreSQL.
+4. Store incident documents in MongoDB.
+5. Use PySpark to aggregate data by area and time.
+6. Display the processed results through a Streamlit dashboard.
+
+## Project Architecture
+
+```text
+       Synthetic Incident Data
+                 |
+                 v
+          Python / Pandas
+          Data Cleaning
+                 |
+          +------+------+
+          |             |
+          v             v
+      PostgreSQL      MongoDB
+          |
+          v
+        PySpark
+     Data Aggregation
+          |
+          v
+     Processed Data
+          |
+          v
+   Streamlit Dashboard
+```
+
+## Getting Started
+
+### 1. Clone the Repository
+
 ```powershell
+git clone https://github.com/rishika-deshmukh08/CrimePatternAnalytics.git
 cd CrimePatternAnalytics
+```
+
+### 2. Create a Virtual Environment
+
+```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+Install the required libraries:
+
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
-If Python 3.12 is not installed, install it first. You can still run the Pandas and Streamlit parts with a supported Python version; check PySpark compatibility if using a newer interpreter.
 
-## 2. Generate fictional sample data
+### 3. Generate Sample Data
+
+Run the following command to generate fictional incident records:
+
 ```powershell
 python -m src.generate_data
 ```
-Creates `data/raw/incidents.csv`.
 
-## 3. Clean and explore
+The generated CSV file is saved in `data/raw/incidents.csv`.
+
+### 4. Clean and Process Data
+
 ```powershell
 python -m src.clean_data
 ```
-Creates `data/processed/incidents_clean.csv` and `data/processed/area_time_summary.csv`.
 
-## 4. Run the dashboard
+This step cleans the data and generates processed files inside `data/processed/`.
+
+### 5. Run the Dashboard
+
 ```powershell
 streamlit run app.py
 ```
-Open the local URL shown in the terminal. The dashboard loads the generated aggregate files.
 
-## 5. PostgreSQL (SQL)
-Create a database, for example `crime_analytics`, then run:
+Once the command runs, open the local URL displayed in the terminal to view the dashboard.
+
+## Database Setup
+
+### PostgreSQL
+
+Create a database named `crime_analytics` and execute the schema file:
+
 ```powershell
 psql -U postgres -d crime_analytics -f sql/schema.sql
 ```
-Set the connection string:
+
+Set the database connection string:
+
 ```powershell
 $env:POSTGRES_URL="postgresql+psycopg2://postgres:YOUR_PASSWORD@localhost:5432/crime_analytics"
+```
+
+Load the cleaned records:
+
+```powershell
 python -m src.load_postgres
 ```
-Do not put passwords directly in source code.
 
-## 6. MongoDB (NoSQL)
-Set:
+### MongoDB
+
+Make sure MongoDB is running, then configure the connection:
+
 ```powershell
 $env:MONGODB_URI="mongodb://localhost:27017/"
+```
+
+Load the records:
+
+```powershell
 python -m src.load_mongodb
 ```
-The collection stores flexible documents, while the SQL table stores typed relational rows.
 
-## 7. PySpark processing
-With Java 17 installed and `JAVA_HOME` configured:
+PostgreSQL is used for structured records, while MongoDB stores the records as flexible documents.
+
+## PySpark Processing
+
+Make sure Java 17 is installed and `JAVA_HOME` is configured.
+
+Run:
+
 ```powershell
 python -m src.spark_aggregate
 ```
-Creates `data/processed/spark_area_time_summary/` (Spark output directory).
 
-## Project structure
+PySpark processes the incident data and creates area-wise and time-wise aggregates.
+
+## Project Structure
+
 ```text
 CrimePatternAnalytics/
+│
 ├── app.py
-├── requirements.txt
 ├── config.py
+├── requirements.txt
+├── README.md
+│
 ├── data/
 │   ├── raw/
 │   └── processed/
-├── sql/schema.sql
+│
+├── sql/
+│   └── schema.sql
+│
 ├── src/
 │   ├── generate_data.py
 │   ├── clean_data.py
 │   ├── load_postgres.py
 │   ├── load_mongodb.py
-│   ├── spark_aggregate.py
-│   
-└── tests/test_pipeline.py
+│   └── spark_aggregate.py
+│
+└── tests/
+    └── test_pipeline.py
 ```
 
-## Data dictionary
-| Field | Meaning |
+## Sample Data
+
+The project currently uses fictional incident records generated for learning and testing purposes.
+
+Some of the fields included are:
+
+| Field | Description |
 |---|---|
-| incident_id | Fictional unique incident identifier |
-| incident_date | Date in the synthetic dataset |
-| incident_time | Local clock time |
-| area | Fictional area label (Area_A to Area_F) |
-| incident_type | Fictional category |
-| latitude / longitude | Approximate fictional coordinates, not real locations |
-| source | Synthetic reporting source |
+| incident_id | Unique ID for each incident |
+| incident_date | Date of the incident |
+| incident_time | Time of the incident |
+| area | Area label |
+| incident_type | Type of incident |
+| latitude | Fictional latitude |
+| longitude | Fictional longitude |
+| source | Source category of the sample record |
 
-## What to explain in your viva
-- **Why Python/Pandas?** Cleaning, validation and exploratory analysis.
-- **Why PostgreSQL?** Structured records, constraints, SQL queries and reliable relationships.
-- **Why MongoDB?** Flexible JSON-like incident documents and metadata.
-- **Why PySpark?** Distributed processing when the dataset becomes too large for a single-machine workflow.
-- **Why Streamlit?** A simple interactive dashboard without building a full frontend.
+## What I Learned
 
-## Limitations and future improvements
-- Synthetic data is only for demonstrating the pipeline; it is not evidence about actual crime.
-- Counts are not population-adjusted rates.
-- Reporting bias and missing data can distort patterns.
-- A real deployment would require lawful data access, privacy impact assessment, security controls, independent bias audits, transparent methodology and human governance.
+While working on this project, I got practical experience with:
+
+- Reading, cleaning and processing CSV data using Python and Pandas.
+- Working with relational and NoSQL databases.
+- Writing SQL queries and managing database records.
+- Using PySpark for data aggregation.
+- Connecting processed data to a Streamlit dashboard.
+- Understanding how different stages of a data pipeline work together.
+
+## Current Limitations
+
+- The dataset contains fictional records, not actual police or government data.
+- The analysis focuses on incident counts and patterns, not population-adjusted crime rates.
+- Results may differ if real-world data is used.
+- The current project is intended for learning and exploratory analysis, not real-world law enforcement decisions.
+
+## Future Improvements
+
+- Work with larger datasets.
+- Add more interactive filters and visualizations.
+- Improve the data pipeline with automated execution.
+- Explore cloud-based storage and processing.
+- Add more detailed trend analysis.
+
+---
