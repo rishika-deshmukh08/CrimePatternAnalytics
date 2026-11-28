@@ -19,7 +19,6 @@ Synthetic CSV -> Python validation/cleaning -> PostgreSQL + MongoDB
                                       -> PySpark aggregation -> aggregate CSV
                                       -> Streamlit dashboard
 
-AWS S3 is an optional object-storage layer for raw and processed files.
 
 ## Requirements
 - Python 3.10–3.12 recommended (PySpark compatibility is generally smoother here than with the newest Python releases).
@@ -83,15 +82,6 @@ python -m src.spark_aggregate
 ```
 Creates `data/processed/spark_area_time_summary/` (Spark output directory).
 
-## 8. Optional AWS S3
-Create an S3 bucket in your own AWS account and configure credentials using an AWS profile or environment variables. Never hard-code access keys.
-```powershell
-$env:AWS_PROFILE="your-profile"
-$env:S3_BUCKET="your-unique-bucket-name"
-python -m src.upload_s3
-```
-Uploads the raw CSV and processed aggregate CSV to the bucket.
-
 ## Project structure
 ```text
 CrimePatternAnalytics/
@@ -108,7 +98,7 @@ CrimePatternAnalytics/
 │   ├── load_postgres.py
 │   ├── load_mongodb.py
 │   ├── spark_aggregate.py
-│   └── upload_s3.py
+│   
 └── tests/test_pipeline.py
 ```
 
@@ -128,7 +118,6 @@ CrimePatternAnalytics/
 - **Why PostgreSQL?** Structured records, constraints, SQL queries and reliable relationships.
 - **Why MongoDB?** Flexible JSON-like incident documents and metadata.
 - **Why PySpark?** Distributed processing when the dataset becomes too large for a single-machine workflow.
-- **Why S3?** Durable object storage for raw and processed data.
 - **Why Streamlit?** A simple interactive dashboard without building a full frontend.
 
 ## Limitations and future improvements
